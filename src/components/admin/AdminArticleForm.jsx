@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { articlesAPI, categoriesAPI } from '../../services/api'
 import { getImageUrl } from '../../utils/helpers'
+import { generateCorporateImage } from '../../utils/corporateImage'
 
 export default function AdminArticleForm() {
   const { id } = useParams()
@@ -12,6 +13,7 @@ export default function AdminArticleForm() {
   const [loading, setLoading] = useState(false)
   const [imagePreview, setImagePreview] = useState(null)
   const [imageFile, setImageFile] = useState(null)
+  const [isAutoImage, setIsAutoImage] = useState(false)
   const [tagInput, setTagInput] = useState('')
   const [form, setForm] = useState({
     title: '', subtitle: '', summary: '', content: '',
@@ -32,18 +34,43 @@ export default function AdminArticleForm() {
           is_featured: Boolean(article.is_featured), image_caption: article.image_caption || '',
           tags: article.tags || [],
         })
-        if (article.image_url) setImagePreview(getImageUrl(article.image_url))
+        if (article.image_url) {
+          setImagePreview(getImageUrl(article.image_url))
+          setIsAutoImage(false)
+        } else {
+          setIsAutoImage(true)
+        }
       })
+    } else {
+      setIsAutoImage(true)
     }
   }, [id])
+
+  // Auto-generate corporate image when category changes and no manual image exists
+  useEffect(() => {
+    if (!form.category_id || !isAutoImage) return
+    const cat = categories.find(c => String(c.id) === form.category_id)
+    if (!cat) return
+    generateCorporateImage(cat).then(({ file, preview }) => {
+      setImageFile(file)
+      setImagePreview(preview)
+    })
+  }, [form.category_id, isAutoImage, categories])
 
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }))
 
   const handleImage = (e) => {
     const file = e.target.files[0]
     if (!file) return
+    setIsAutoImage(false)
     setImageFile(file)
     setImagePreview(URL.createObjectURL(file))
+  }
+
+  const handleRemoveImage = () => {
+    setImagePreview(null)
+    setImageFile(null)
+    setIsAutoImage(true)
   }
 
   const addTag = () => {
@@ -92,14 +119,19 @@ export default function AdminArticleForm() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Imagen */}
-        <Field label="Imagen principal" required>
+        <Field label="Imagen principal">
           <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl p-4 cursor-pointer hover:border-brand-400 transition-colors"
             onClick={() => fileRef.current.click()}>
             {imagePreview ? (
               <div className="relative">
                 <img src={imagePreview} alt="Preview" className="w-full h-48 object-cover rounded-lg" />
+                {isAutoImage && (
+                  <div className="absolute top-2 left-2 bg-black/60 text-white text-xs font-semibold px-2 py-1 rounded-lg backdrop-blur-sm">
+                    Imagen corporativa · Haz clic para cambiar
+                  </div>
+                )}
                 <button type="button"
-                  onClick={e => { e.stopPropagation(); setImagePreview(null); setImageFile(null) }}
+                  onClick={e => { e.stopPropagation(); handleRemoveImage() }}
                   className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center hover:bg-red-600">✕</button>
               </div>
             ) : (
@@ -111,7 +143,7 @@ export default function AdminArticleForm() {
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImage} />
-          {imagePreview && (
+          {imagePreview && !isAutoImage && (
             <input className={`${inputClass} mt-2`} placeholder="Pie de foto (opcional)"
               value={form.image_caption} onChange={e => set('image_caption', e.target.value)} />
           )}

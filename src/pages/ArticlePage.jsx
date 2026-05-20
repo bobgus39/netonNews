@@ -7,6 +7,7 @@ import ArticleCard from '../components/article/ArticleCard'
 import LoadingSpinner from '../components/common/LoadingSpinner'
 import { formatDate, getImageUrl } from '../utils/helpers'
 import { articlesAPI } from '../services/api'
+import ArticlePlaceholder from '../components/article/ArticlePlaceholder'
 
 const ShareBtn = ({ href, className, icon, label }) => (
   <a href={href} target="_blank" rel="noopener noreferrer"
@@ -85,12 +86,15 @@ export default function ArticlePage() {
             {article.reading_time && <><span>·</span><span>{article.reading_time} min de lectura</span></>}
           </div>
 
-          {imgUrl && (
-            <figure className="mb-8">
-              <img src={imgUrl} alt={article.image_caption || article.title} className="w-full rounded-xl object-cover max-h-96" />
-              {article.image_caption && <figcaption className="text-sm text-gray-400 mt-2 text-center italic">{article.image_caption}</figcaption>}
-            </figure>
-          )}
+          <figure className="mb-8">
+            {imgUrl
+              ? <img src={imgUrl} alt={article.image_caption || article.title} className="w-full rounded-xl object-cover max-h-96" />
+              : <div className="w-full rounded-xl overflow-hidden" style={{ height: '20rem' }}>
+                  <ArticlePlaceholder category={article.category} size="lg" />
+                </div>
+            }
+            {article.image_caption && <figcaption className="text-sm text-gray-400 mt-2 text-center italic">{article.image_caption}</figcaption>}
+          </figure>
 
           <div className="article-content" dangerouslySetInnerHTML={{ __html: article.content }} />
 

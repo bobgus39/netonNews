@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import CategoryBadge from '../common/CategoryBadge'
+import ArticlePlaceholder from './ArticlePlaceholder'
 import { timeAgo, getImageUrl } from '../../utils/helpers'
 
 export default function ArticleCard({ article, variant = 'default' }) {
@@ -9,10 +10,10 @@ export default function ArticleCard({ article, variant = 'default' }) {
   if (variant === 'horizontal') {
     return (
       <Link to={`/noticia/${article.slug}`} className="group flex gap-4 items-start">
-        <div className="shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
+        <div className="shrink-0 w-28 h-20 rounded-lg overflow-hidden">
           {imgUrl
             ? <img src={imgUrl} alt={article.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-            : <div className="w-full h-full bg-gradient-to-br from-brand-100 to-brand-200 dark:from-brand-900 dark:to-brand-800 flex items-center justify-center"><span className="text-2xl opacity-40">📰</span></div>
+            : <ArticlePlaceholder category={article.category} size="sm" />
           }
         </div>
         <div className="flex-1 min-w-0">
@@ -32,7 +33,7 @@ export default function ArticleCard({ article, variant = 'default' }) {
         <div className="relative h-full min-h-72 rounded-2xl overflow-hidden">
           {imgUrl
             ? <img src={imgUrl} alt={article.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            : <div className="w-full h-full bg-gradient-to-br from-brand-800 to-brand-950" />
+            : <ArticlePlaceholder category={article.category} size="lg" />
           }
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-5">
@@ -52,7 +53,7 @@ export default function ArticleCard({ article, variant = 'default' }) {
         <div className="aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
           {imgUrl
             ? <img src={imgUrl} alt={article.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-            : <div className="w-full h-full bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950 dark:to-brand-900 flex items-center justify-center"><span className="text-4xl opacity-40">📰</span></div>
+            : <ArticlePlaceholder category={article.category} />
           }
         </div>
         <div className="p-4">
