@@ -12,6 +12,7 @@ export const articlesAPI = {
   getByCategory: (categorySlug, params) => api.get(`/articles/category/${categorySlug}`, { params }),
   getFeatured: () => api.get('/articles/featured'),
   getLatest: (limit = 10) => api.get('/articles/latest', { params: { limit } }),
+  getMostRead: (limit = 8) => api.get('/articles/most-read', { params: { limit } }),
   search: (q, params) => api.get('/articles/search', { params: { q, ...params } }),
   create: (data) => api.post('/articles', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
   update: (id, data) => api.put(`/articles/${id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } }),

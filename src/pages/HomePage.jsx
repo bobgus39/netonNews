@@ -11,6 +11,7 @@ import { useCategories } from '../hooks/useCategories'
 export default function HomePage() {
   const [featured, setFeatured] = useState([])
   const [latest, setLatest] = useState([])
+  const [mostRead, setMostRead] = useState([])
   const [loading, setLoading] = useState(true)
   const { categories } = useCategories()
 
@@ -18,12 +19,14 @@ export default function HomePage() {
     const fetchData = async () => {
       setLoading(true)
       try {
-        const [featuredRes, latestRes] = await Promise.all([
+        const [featuredRes, latestRes, mostReadRes] = await Promise.all([
           articlesAPI.getFeatured(),
           articlesAPI.getLatest(9),
+          articlesAPI.getMostRead(),
         ])
         setFeatured(featuredRes.data)
         setLatest(latestRes.data.articles || latestRes.data)
+        setMostRead(mostReadRes.data)
       } catch (e) {
         console.error(e)
       } finally {
@@ -53,7 +56,7 @@ export default function HomePage() {
 
           {/* Sidebar */}
           <aside className="space-y-8">
-            <MostRead articles={latest} />
+            <MostRead articles={mostRead} />
 
             {/* Mini banner newsletter */}
             <div className="bg-gradient-to-br from-brand-600 to-brand-800 rounded-2xl p-6 text-white">
